@@ -96,3 +96,5 @@ The integration suite requires real PostgreSQL. Release regressions use temporar
 This release provides an API and worker for simulated payments, with unresolved cases handed to manual review. Production-scale behavior has not been validated. Safety of repeated external calls depends on the merchant idempotency protocol; this is not a global exactly-once guarantee.
 
 MIT licensed; see [LICENSE](LICENSE). Dependencies retain their own licenses. Architecture inspirations are described in [references](docs/references.md); their implementation code was not copied.
+
+Use `GET /v1/tasks?order_id=ORDER-42` to page through visible tickets for one exact order. Keep the same filter when requesting the next cursor.
