@@ -125,7 +125,9 @@ def validate_limit(limit: int) -> None:
         raise DomainError(422, "INVALID_LIMIT", "分页大小须为 1～100。")
 
 
-async def list_tasks(database: Database, actor: Actor, limit=20, cursor=None, *, order_id=None) -> dict:
+async def list_tasks(
+    database: Database, actor: Actor, limit=20, cursor=None, *, order_id=None
+) -> dict:
     validate_limit(limit)
     query = visible_query(actor)
     if order_id is not None:
