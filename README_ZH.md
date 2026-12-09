@@ -126,3 +126,9 @@ uv run python scripts/evaluate.py --mode mock
 项目采用 [MIT 许可证](LICENSE)。参见 [版本说明](CHANGELOG.md)、[源码发布规则](docs/release.md) 和 [英文简介](README.md)。依赖保持各自许可证。
 
 CI 中发布审查与完整业务测试独立运行；说明图以精确路径与已审查 SHA256 登记，更新图片需重新审查。宿主发布回归需要 Git，Docker 内业务测试仍使用真实 PostgreSQL。详见[发布质量说明](docs/quality.md)。
+
+离线检查评测中的建议偏差、最终结果偏差和重复退款，可按用例区分决策阶段与执行阶段。
+
+```sh
+python scripts/evaluation_mismatches.py docs/evaluations/mock.json
+```
