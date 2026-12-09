@@ -5,7 +5,11 @@ Only case IDs and decision labels are included.
 
 import argparse
 import json
+import re
 from pathlib import Path
+
+RECOMMENDATIONS = {"recommend_refund", "no_action"}
+OUTCOMES = {"refunded", "no_action", "succeeded", "rejected", "failed", "manual_review"}
 
 
 def summarize(data):
@@ -14,15 +18,29 @@ def summarize(data):
     if not isinstance(rows, list) or not rows:
         raise ValueError("a completed evaluation with result rows is required")
     for row in rows:
+        case_id = row["case_id"]
+        if not isinstance(case_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", case_id
+        ):
+            raise ValueError("invalid case ID")
+        duplicates = row["duplicate_refunds"]
+        if type(duplicates) is not int or duplicates < 0:
+            raise ValueError("duplicate refunds must be a non-negative integer")
         differences = {}
-        for field in ("recommendation", "outcome"):
+        for field, labels in (("recommendation", RECOMMENDATIONS), ("outcome", OUTCOMES)):
             expected = row["expected_" + field]
-            if row[field] != expected:
-                differences[field] = {"expected": expected, "actual": row[field]}
-        if row["duplicate_refunds"]:
-            differences["duplicate_refunds"] = row["duplicate_refunds"]
+            actual = row[field]
+            if not isinstance(expected, str) or expected not in labels:
+                raise ValueError("invalid expected decision label")
+            if not (field == "recommendation" and actual is None):
+                if not isinstance(actual, str) or actual not in labels:
+                    raise ValueError("invalid actual decision label")
+            if actual != expected:
+                differences[field] = {"expected": expected, "actual": actual}
+        if duplicates:
+            differences["duplicate_refunds"] = duplicates
         if differences:
-            issues.append({"case_id": row["case_id"], "differences": differences})
+            issues.append({"case_id": case_id, "differences": differences})
     return {"evaluated": len(rows), "affected": len(issues), "cases": issues}
 
 
