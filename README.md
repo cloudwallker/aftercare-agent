@@ -96,3 +96,9 @@ The integration suite requires real PostgreSQL. Release regressions use temporar
 This release provides an API and worker for simulated payments, with unresolved cases handed to manual review. Production-scale behavior has not been validated. Safety of repeated external calls depends on the merchant idempotency protocol; this is not a global exactly-once guarantee.
 
 MIT licensed; see [LICENSE](LICENSE). Dependencies retain their own licenses. Architecture inspirations are described in [references](docs/references.md); their implementation code was not copied.
+
+Inspect a saved evaluation for recommendation errors, outcome errors and duplicate refunds. Only case IDs and decision labels are included.
+
+```sh
+python scripts/evaluation_mismatches.py docs/evaluations/mock.json
+```
