@@ -1,4 +1,8 @@
-"""Inspect a saved evaluation for recommendation errors, outcome errors and duplicate refunds. Only case IDs and decision labels are included."""
+"""Inspect saved refund evaluations for decision errors and duplicate refunds.
+
+Only case IDs and decision labels are included.
+"""
+
 import argparse
 import json
 from pathlib import Path
