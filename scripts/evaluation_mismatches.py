@@ -12,7 +12,9 @@ RECOMMENDATIONS = {"recommend_refund", "no_action"}
 OUTCOMES = {"refunded", "no_action", "succeeded", "rejected", "failed", "manual_review"}
 
 
-def summarize(data):
+def summarize(data, counts_only=False):
+    counts = {"recommendation": 0, "outcome": 0, "duplicate_refunds": 0}
+    affected = 0
     issues = []
     rows = data["results"]
     if not isinstance(rows, list) or not rows:
@@ -40,18 +42,27 @@ def summarize(data):
         if duplicates:
             differences["duplicate_refunds"] = duplicates
         if differences:
-            issues.append({"case_id": case_id, "differences": differences})
+            affected += 1
+            if counts_only:
+                for category in differences:
+                    counts[category] += 1
+            else:
+                issues.append({"case_id": case_id, "differences": differences})
+    if counts_only:
+        return {"evaluated": len(rows), "affected": affected, "cases_by_issue": counts}
     return {"evaluated": len(rows), "affected": len(issues), "cases": issues}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="path to the saved input file")
+    parser.add_argument("--counts-only", action="store_true",
+                        help="Count affected cases by issue without printing IDs or decisions")
     args = parser.parse_args()
     try:
         with args.input.open(encoding="utf-8-sig") as source:
             data = json.load(source)
-        result = summarize(data)
+        result = summarize(data, counts_only=args.counts_only)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.exit(2, f"Invalid input: {exc}\n")
     print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))

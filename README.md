@@ -108,3 +108,9 @@ For simulated refund reviews, the policy now distinguishes a shipment outside de
 Refund snapshots require nonblank text order and customer IDs. A shipment linked to another order is distinguished from a stale snapshot version only after checking customer ownership.
 
 Use `GET /v1/tasks?order_id=ORDER-42` to page through visible tickets for one exact order. Keep the same filter when requesting the next cursor.
+
+To share refund evaluation totals without case IDs or decisions, use `--counts-only`. A case with multiple issues counts once in `affected` and once in each relevant category. The duplicate category counts affected cases, not individual refunds.
+
+```console
+python scripts/evaluation_mismatches.py docs/evaluations/mock.json --counts-only
+```

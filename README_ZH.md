@@ -138,3 +138,9 @@ python scripts/evaluation_mismatches.py docs/evaluations/mock.json
 退款快照的订单号和客户标识必须是非空白文本。通过客户归属校验后，系统会分别提示物流关联错误与快照版本过期。
 
 通过 `GET /v1/tasks?order_id=ORDER-42` 可精确查询某个订单的可见工单。使用下一页游标时请保留相同订单筛选条件。
+
+给退款评测工具加 `--counts-only`，可在不公开案例编号及具体决策的情况下分享统计。同一案例在 `affected` 中只算一次，在各涉及的类别中分别计数。重复退款一栏统计涉及的案例数，单个案例重复多次仍只算一例。
+
+```console
+python scripts/evaluation_mismatches.py docs/evaluations/mock.json --counts-only
+```

@@ -36,3 +36,25 @@ def test_summary_rejects_unsafe_fields_without_echoing_them(tmp_path):
         assert failed.returncode == 2
         assert not failed.stdout
         assert b"private-marker" not in failed.stderr
+
+
+def test_counts_only_splits_overlapping_issues_without_exposing_case_ids(tmp_path):
+    row = dict(
+        case_id="sample",
+        recommendation=None,
+        expected_recommendation="no_action",
+        outcome="failed",
+        expected_outcome="no_action",
+        duplicate_refunds=3,
+    )
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps({"results": [row]}), encoding="utf-8")
+    cmd = [sys.executable, str(SCRIPT), str(path), "--counts-only"]
+    result = subprocess.run(cmd, capture_output=True, check=True)
+    assert json.loads(result.stdout) == {
+        "evaluated": 1,
+        "affected": 1,
+        "cases_by_issue": {"recommendation": 1, "outcome": 1, "duplicate_refunds": 1},
+    }
+    path.write_text(json.dumps({"results": [dict(row, duplicate_refunds=-1)]}), encoding="utf-8")
+    assert subprocess.run(cmd, capture_output=True).returncode == 2
