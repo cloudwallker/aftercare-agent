@@ -127,4 +127,14 @@ uv run python scripts/evaluate.py --mode mock
 
 CI 中发布审查与完整业务测试独立运行；说明图以精确路径与已审查 SHA256 登记，更新图片需重新审查。宿主发布回归需要 Git，Docker 内业务测试仍使用真实 PostgreSQL。详见[发布质量说明](docs/quality.md)。
 
+离线检查评测中的建议偏差、最终结果偏差和重复退款，可按用例区分决策阶段与执行阶段。
+
+```sh
+python scripts/evaluation_mismatches.py docs/evaluations/mock.json
+```
+
+模拟退款审核会分别说明物流状态不符和延误天数不足。仅在仍处于延误状态且未达门槛时，显示还差多少天。判定代码与人工审批要求保持不变。
+
+退款快照的订单号和客户标识必须是非空白文本。通过客户归属校验后，系统会分别提示物流关联错误与快照版本过期。
+
 通过 `GET /v1/tasks?order_id=ORDER-42` 可精确查询某个订单的可见工单。使用下一页游标时请保留相同订单筛选条件。

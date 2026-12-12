@@ -97,4 +97,14 @@ This release provides an API and worker for simulated payments, with unresolved 
 
 MIT licensed; see [LICENSE](LICENSE). Dependencies retain their own licenses. Architecture inspirations are described in [references](docs/references.md); their implementation code was not copied.
 
+Inspect a saved evaluation for recommendation errors, outcome errors and duplicate refunds. Only case IDs and decision labels are included.
+
+```sh
+python scripts/evaluation_mismatches.py docs/evaluations/mock.json
+```
+
+For simulated refund reviews, the policy now distinguishes a shipment outside delayed status from a delay below the threshold. Only the latter reports how many days remain. The decision codes and approval requirement stay the same.
+
+Refund snapshots require nonblank text order and customer IDs. A shipment linked to another order is distinguished from a stale snapshot version only after checking customer ownership.
+
 Use `GET /v1/tasks?order_id=ORDER-42` to page through visible tickets for one exact order. Keep the same filter when requesting the next cursor.

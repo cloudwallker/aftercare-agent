@@ -46,3 +46,37 @@ def test_rule_boundaries(order, shipment, code):
 def test_amount_is_strict_integer(value):
     with pytest.raises(ValidationError):
         OrderSnapshot(**(ORDER | {"paid_amount_cents": value}))
+
+
+@pytest.mark.parametrize("value", ["", " \t", "\u3000", b"O"])
+def test_missing_or_implicitly_decoded_identity_is_never_eligible(value):
+    for key in ("id", "customer_id"):
+        with pytest.raises(ValidationError):
+            OrderSnapshot(**(ORDER | {key: value}))
+    with pytest.raises(ValidationError):
+        ShipmentSnapshot(**(SHIPMENT | {"order_id": value}))
+
+
+def test_mismatched_identity_is_distinct_from_stale_version_and_hidden_from_other_customers():
+    order = OrderSnapshot(**ORDER)
+    shipment = ShipmentSnapshot(**(SHIPMENT | {"order_id": "different"}))
+    verdict = evaluate_refund(order, shipment, "C")
+    assert verdict.code == "INCONSISTENT_SNAPSHOT"
+    assert "不匹配" in verdict.summary
+    assert "different" not in verdict.summary
+    assert evaluate_refund(order, shipment, "other").code == "ORDER_NOT_FOUND"
+
+
+def test_distinct_shipping_denials_and_remaining_days():
+    order = OrderSnapshot(**ORDER)
+    delivered = ShipmentSnapshot(**(SHIPMENT | {"shipment_status": "delivered"}))
+    verdict = evaluate_refund(order, delivered, "C")
+    assert verdict.code == "POLICY_DENIED"
+    assert "当前状态" in verdict.summary
+    assert "还差" not in verdict.summary
+
+    for elapsed, remaining in [(0, 7), (6, 1)]:
+        delayed = ShipmentSnapshot(**(SHIPMENT | {"delay_days": elapsed}))
+        verdict = evaluate_refund(order, delayed, "C")
+        assert verdict.code == "POLICY_DENIED"
+        assert f"还差 {remaining} 天" in verdict.summary
