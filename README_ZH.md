@@ -132,3 +132,5 @@ CI 中发布审查与完整业务测试独立运行；说明图以精确路径�
 ```sh
 python scripts/evaluation_mismatches.py docs/evaluations/mock.json
 ```
+
+模拟退款审核会分别说明物流状态不符和延误天数不足。仅在仍处于延误状态且未达门槛时，显示还差多少天。判定代码与人工审批要求保持不变。

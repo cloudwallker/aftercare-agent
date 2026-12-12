@@ -50,12 +50,16 @@ def evaluate_refund(
     checks = [
         (order.payment_status == "paid", "订单尚未支付。"),
         (not order.refunded, "订单已经退款。"),
+        (shipment.shipment_status == "delayed", "物流当前状态不是延误。"),
         (
-            shipment.shipment_status == "delayed" and shipment.delay_days >= 7,
-            "物流延误未达到七天。",
+            shipment.delay_days >= POLICY["minimum_delay_days"],
+            f"延误天数不足，还差 {POLICY['minimum_delay_days'] - shipment.delay_days} 天。",
         ),
-        (order.currency == "CNY", "订单币种不符合退款规则。"),
-        (0 < order.paid_amount_cents <= 100000, "订单金额不在退款规则范围内。"),
+        (order.currency == POLICY["currency"], "订单币种不符合退款规则。"),
+        (
+            0 < order.paid_amount_cents <= POLICY["maximum_amount_cents"],
+            "订单金额不在退款规则范围内。",
+        ),
     ]
     for accepted, summary in checks:
         if not accepted:

@@ -102,3 +102,5 @@ Inspect a saved evaluation for recommendation errors, outcome errors and duplica
 ```sh
 python scripts/evaluation_mismatches.py docs/evaluations/mock.json
 ```
+
+For simulated refund reviews, the policy now distinguishes a shipment outside delayed status from a delay below the threshold. Only the latter reports how many days remain. The decision codes and approval requirement stay the same.

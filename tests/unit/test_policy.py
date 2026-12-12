@@ -46,3 +46,18 @@ def test_rule_boundaries(order, shipment, code):
 def test_amount_is_strict_integer(value):
     with pytest.raises(ValidationError):
         OrderSnapshot(**(ORDER | {"paid_amount_cents": value}))
+
+
+def test_distinct_shipping_denials_and_remaining_days():
+    order = OrderSnapshot(**ORDER)
+    delivered = ShipmentSnapshot(**(SHIPMENT | {"shipment_status": "delivered"}))
+    verdict = evaluate_refund(order, delivered, "C")
+    assert verdict.code == "POLICY_DENIED"
+    assert "当前状态" in verdict.summary
+    assert "还差" not in verdict.summary
+
+    for elapsed, remaining in [(0, 7), (6, 1)]:
+        delayed = ShipmentSnapshot(**(SHIPMENT | {"delay_days": elapsed}))
+        verdict = evaluate_refund(order, delayed, "C")
+        assert verdict.code == "POLICY_DENIED"
+        assert f"还差 {remaining} 天" in verdict.summary
