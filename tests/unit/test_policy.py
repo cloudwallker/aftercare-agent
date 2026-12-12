@@ -48,6 +48,25 @@ def test_amount_is_strict_integer(value):
         OrderSnapshot(**(ORDER | {"paid_amount_cents": value}))
 
 
+@pytest.mark.parametrize("value", ["", " \t", "\u3000", b"O"])
+def test_missing_or_implicitly_decoded_identity_is_never_eligible(value):
+    for key in ("id", "customer_id"):
+        with pytest.raises(ValidationError):
+            OrderSnapshot(**(ORDER | {key: value}))
+    with pytest.raises(ValidationError):
+        ShipmentSnapshot(**(SHIPMENT | {"order_id": value}))
+
+
+def test_mismatched_identity_is_distinct_from_stale_version_and_hidden_from_other_customers():
+    order = OrderSnapshot(**ORDER)
+    shipment = ShipmentSnapshot(**(SHIPMENT | {"order_id": "different"}))
+    verdict = evaluate_refund(order, shipment, "C")
+    assert verdict.code == "INCONSISTENT_SNAPSHOT"
+    assert "不匹配" in verdict.summary
+    assert "different" not in verdict.summary
+    assert evaluate_refund(order, shipment, "other").code == "ORDER_NOT_FOUND"
+
+
 def test_distinct_shipping_denials_and_remaining_days():
     order = OrderSnapshot(**ORDER)
     delivered = ShipmentSnapshot(**(SHIPMENT | {"shipment_status": "delivered"}))

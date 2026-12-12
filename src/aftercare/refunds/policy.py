@@ -15,9 +15,12 @@ POLICY = {
 }
 
 
+SnapshotId = Annotated[str, Field(strict=True, pattern=r"\S")]
+
+
 class OrderSnapshot(Contract):
-    id: str
-    customer_id: str
+    id: SnapshotId
+    customer_id: SnapshotId
     paid_amount_cents: StrictInt
     currency: str
     payment_status: str
@@ -26,7 +29,7 @@ class OrderSnapshot(Contract):
 
 
 class ShipmentSnapshot(Contract):
-    order_id: str
+    order_id: SnapshotId
     shipment_status: str
     delay_days: Annotated[StrictInt, Field(ge=0)]
     order_version: PositiveInt
@@ -43,7 +46,11 @@ def evaluate_refund(
 ) -> PolicyVerdict:
     if order.customer_id != customer_id:
         return PolicyVerdict(eligible=False, code="ORDER_NOT_FOUND", summary="未找到订单。")
-    if order.id != shipment.order_id or order.order_version != shipment.order_version:
+    if order.id != shipment.order_id:
+        return PolicyVerdict(
+            eligible=False, code="INCONSISTENT_SNAPSHOT", summary="物流与订单不匹配，请重新查询。"
+        )
+    if order.order_version != shipment.order_version:
         return PolicyVerdict(
             eligible=False, code="INCONSISTENT_SNAPSHOT", summary="订单快照版本不一致，请重新查询。"
         )
