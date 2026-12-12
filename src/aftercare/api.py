@@ -122,8 +122,9 @@ def create_app(
         identity: Annotated[Actor, Depends(actor)],
         limit: Annotated[int, Query(ge=1, le=100)] = 20,
         cursor: str | None = None,
+        order_id: Annotated[str | None, Query(min_length=1, max_length=128)] = None,
     ):
-        return await tasks.list_tasks(database, identity, limit, cursor)
+        return await tasks.list_tasks(database, identity, limit, cursor, order_id=order_id)
 
     @app.get("/v1/tasks/{task_id}")
     async def detail(task_id: UUID, identity: Annotated[Actor, Depends(actor)]):
